@@ -9,7 +9,7 @@ Related: [01-prerequisites](01-prerequisites.md), [02-deploy](02-deploy.md), [tr
 ## Safety rules
 
 - Use a **disposable Ubuntu VPS** (22.04 or 24.04). Do not point a test at the VPS that already serves your bot. A full deploy restarts that gateway and rewrites `~/.hermes/.env` and `config.yaml`.
-- Do not point `TARGET_HOST` at this machine. `scripts/deploy.sh` refuses `localhost`, `127.0.0.1`, and `::1` unless `ALLOW_LOCAL_TARGET=1`. Do not set that. `make ssh`, `make skills-push`, and `make cron-push` do not have the same guard. Do not aim those at this machine either.
+- Do not point `TARGET_HOST` at this machine. `scripts/deploy.sh` refuses `localhost`, `127.0.0.1`, and `::1` unless `ALLOW_LOCAL_TARGET=1`. Do not set that. `make new-login` has the same guard. `make ssh`, `make skills-push`, and `make cron-push` do not. Do not aim those at this machine either.
 - Use a **new BotFather token** for the test. One Telegram token can only serve one gateway. If `.env` still has the production token, the new VPS and the old one will fight over the same bot.
 - Set `TELEGRAM_ALLOWED_USERS` to your numeric user id (from [@userinfobot](https://t.me/userinfobot)), not an `@username`. Leave `GATEWAY_ALLOW_ALL_USERS` and `DISCORD_ALLOW_ALL_USERS` unset.
 - For the first pass, leave `DISCORD_*`, both `NOTION_*`, and the AWS/S3 variables unset. Each of those turns on extra behavior. Add them in the optional section below, one at a time.

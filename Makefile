@@ -17,6 +17,7 @@ SKILLS_PUSH := $(ROOT)/scripts/skills-push.sh
 CRON_PULL := $(ROOT)/scripts/cron-pull.sh
 CRON_PUSH := $(ROOT)/scripts/cron-push.sh
 ARTIFACTS_SYNC := $(ROOT)/scripts/artifacts-sync.sh
+NEW_LOGIN := $(ROOT)/scripts/new-login.sh
 
 # ── Primary ───────────────────────────────────────────────────────────
 
@@ -89,14 +90,7 @@ logs: check-env ## Stream hermes-gateway journal from TARGET_HOST (Ctrl-C stops)
 	exec ssh "$${opts[@]}" "$${TARGET_USER}@$${TARGET_HOST}" 'journalctl --user -u hermes-gateway -f'
 
 new-login: check-env ## Save a site login in the VPS Hermes vault (interactive; runs hermes vault add)
-	@[[ -t 0 ]] || { echo "ERROR: make new-login needs a terminal (it asks for a password)"; exit 1; }
-	@set -a && source "$(ROOT)/.env" && set +a && \
-	: "$${TARGET_HOST:?TARGET_HOST missing in .env}" && \
-	: "$${TARGET_USER:?TARGET_USER missing in .env}" && \
-	SSH_PORT="$${SSH_PORT:-22}" && \
-	opts=(-t -o BatchMode=yes -o StrictHostKeyChecking=accept-new -p "$$SSH_PORT") && \
-	if [[ -n "$${SSH_IDENTITY_FILE:-}" ]]; then opts+=(-i "$$SSH_IDENTITY_FILE"); fi && \
-	exec ssh "$${opts[@]}" "$${TARGET_USER}@$${TARGET_HOST}" 'PATH="$$HOME/.local/bin:$$PATH" hermes vault add'
+	@bash "$(NEW_LOGIN)"
 
 skills-pull: check-env ## Pull custom (non-builtin) skills from VPS into ./skills/
 	@bash "$(SKILLS_PULL)"

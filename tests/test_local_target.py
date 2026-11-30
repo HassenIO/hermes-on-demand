@@ -64,3 +64,11 @@ def test_deploy_calls_the_guard_before_ssh() -> None:
     assert "refusing TARGET_HOST" in lib
     assert text.index("refuse_local_target") < text.index('log "SSH probe')
     assert 'ssh_cmd "true"' in text
+
+
+def test_new_login_calls_the_guard_before_ssh() -> None:
+    text = (ROOT / "scripts/new-login.sh").read_text()
+    assert "\nrefuse_local_target\n" in text
+    assert text.index("refuse_local_target") < text.index('ssh "${SSH_OPTS[@]}"')
+    assert "PreferredAuthentications=publickey" in text
+    assert "hermes vault add" in text
