@@ -42,14 +42,16 @@ That only tests that `.env` exists. It does not print it, and it does not check 
 
 ## 2. SSH probe
 
-Bootstrap needs a key in the agent and passwordless `sudo` on the VPS. If `sudo` asks for a password, deploy will fail mid-install. Fix that on the VPS before continuing. See [troubleshooting](troubleshooting.md).
+Bootstrap needs an unlocked key in `ssh-agent` and passwordless `sudo` on the VPS. `make ssh` can prompt for a passphrase. Deploy cannot. If `sudo` asks for a password, deploy will fail mid-install. See [troubleshooting](troubleshooting.md#deploy-ssh-fails).
 
 ```bash
+eval "$(ssh-agent -s)"
+ssh-add ~/.ssh/id_ed25519    # or the path in SSH_IDENTITY_FILE
 ssh-add -l
 ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new "$TARGET_USER@$TARGET_HOST" true
 ```
 
-`BatchMode=yes` fails instead of prompting. A prompt here means the later deploy will hang or fail. If you use a non-default key or port, match `SSH_IDENTITY_FILE` and `SSH_PORT` from `.env`.
+`BatchMode=yes` fails instead of prompting. The `ssh` line must print nothing and exit 0. A prompt, or `Permission denied` after `make ssh` already worked, means the key is locked or not loaded in this terminal. Match `SSH_IDENTITY_FILE` and `SSH_PORT` from `.env`.
 
 Do not run `make health` on a host that has never been deployed. Health runs the script already at `~/hermes-setup/` and does not upload a new one. On a fresh VPS that directory does not exist yet.
 

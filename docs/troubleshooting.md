@@ -3,13 +3,30 @@
 ## Deploy: SSH fails
 
 ```
-Permission denied (publickey)
+Permission denied (publickey,password).
 ```
 
-- `ssh-add -l` — key loaded?
-- Correct `TARGET_USER` / `TARGET_HOST`?
-- `SSH_IDENTITY_FILE` if non-default key
-- Test: `ssh -o BatchMode=yes -v "$TARGET_USER@$TARGET_HOST" true`
+`make ssh` can succeed and `make push-config` (and every other deploy target) can still fail. They do not log in the same way.
+
+`make ssh` is interactive. It can ask for a key passphrase or a password. Deploy, `make push-config`, `make logs`, and `make health` use `BatchMode=yes`. They cannot prompt. There is no `ssh-askpass` on this machine, so a locked key is not unlocked for them. SSH offers the public key, the VPS accepts it, the signature is never sent, and the login fails.
+
+Unlock the key in the same terminal, then prove a non-interactive login before you deploy:
+
+```bash
+eval "$(ssh-agent -s)"
+ssh-add ~/.ssh/id_ed25519          # or SSH_IDENTITY_FILE from .env
+ssh-add -l                         # must list that key, not "The agent has no identities"
+ssh -o BatchMode=yes "$TARGET_USER@$TARGET_HOST" true
+make push-config
+```
+
+`ssh-add` asks for the passphrase once. The `ssh` line must print nothing and exit 0. If that fails, deploy will fail too.
+
+The agent lives in that shell. A new terminal does not have it unless you start the agent there again, or your desktop already exported `SSH_AUTH_SOCK`.
+
+If `ssh-add -l` shows the key and BatchMode still fails, the VPS does not trust that public key. `make ssh`, then confirm the matching `.pub` line is in `~/.ssh/authorized_keys` for `TARGET_USER` (not `~/authorized_keys`). `~/.ssh` must be mode `700` and `authorized_keys` mode `600`, owned by that user.
+
+Also check `TARGET_USER`, `TARGET_HOST`, and `SSH_IDENTITY_FILE` if the key is not the default `~/.ssh/id_ed25519`.
 
 ## Deploy: sudo password required
 

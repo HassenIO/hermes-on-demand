@@ -22,6 +22,8 @@ cp .env.sample .env
 make deploy
 ```
 
+`make deploy` and `make push-config` cannot ask for a key passphrase. `make ssh` can. Unlock the key in that terminal first (`ssh-add`), and confirm `ssh -o BatchMode=yes` exits 0. See [prerequisites](docs/01-prerequisites.md#2-ssh-from-the-local-machine).
+
 That installs Hermes, applies config + profile seeds, patches Docker sandbox paths, starts the gateway, and brings up Firecrawl/SearXNG, Mnemosyne, and Agent-Reach (Notion only if both `NOTION_*` vars are set).
 
 Hermes runs on the VPS host; the gateway is the `hermes-gateway` systemd user unit. Docker is only for the agent terminal sandbox and for Firecrawl/SearXNG. Moving off the old Docker gateway runtime (`HERMES_DOCKER_RUNTIME=1`) is a one-time step: [docs/02-deploy.md](docs/02-deploy.md#leaving-the-old-docker-gateway-runtime).

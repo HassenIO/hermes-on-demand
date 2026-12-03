@@ -21,17 +21,20 @@ Use that user as `TARGET_USER` in `.env`.
 
 ## 2. SSH from the local machine
 
-- Private key loaded in `ssh-agent` (default path used by deploy scripts).
-- You can log in non-interactively:
+Deploy cannot type a password or a key passphrase. `make ssh` can. `make deploy` and `make push-config` use `BatchMode=yes`, so the private key must already be unlocked in `ssh-agent` in that terminal.
 
 ```bash
+eval "$(ssh-agent -s)"
+ssh-add ~/.ssh/id_ed25519
 ssh -o BatchMode=yes "${TARGET_USER}@${TARGET_HOST}" true
 ```
+
+The last command must print nothing and exit 0. If it asks for a passphrase, or prints `Permission denied`, deploy will fail the same way. A working `make ssh` does not prove this. See [troubleshooting](troubleshooting.md#deploy-ssh-fails).
 
 Optional in `.env`:
 
 - `SSH_PORT` — if not 22
-- `SSH_IDENTITY_FILE` — path to a specific key if not using the agent default
+- `SSH_IDENTITY_FILE` — path to a specific key if not using the agent default. `ssh-add` that file, not only `id_ed25519`.
 
 ## 3. Model: Grok OAuth + OpenRouter key
 
