@@ -61,14 +61,15 @@ See [Telegram — groups](https://hermes-agent.nousresearch.com/docs/user-guide/
 ```bash
 hermes doctor
 hermes config get model
-# model should be claude-opus-5-5 with provider anthropic
-hermes auth status anthropic   # logged in
+# model should be grok-4.7 with provider xai-oauth
+# reasoning_effort should be medium
 ```
 
-- OAuth expired or revoked? `hermes auth refresh anthropic`, or log in again: `hermes auth add anthropic --type oauth --no-browser`.
-- Subscription limit hit? `hermes auth list` shows the cooldown; `hermes auth reset anthropic` clears it after the window.
-- Model id exact: `claude-opus-5-5` (not the OpenRouter `anthropic/...` form)
-- Cron or embeddings failing instead? Those use OpenRouter: check `OPENROUTER_API_KEY` in `~/.hermes/.env`
+- OAuth expired or revoked? Log in again: `hermes auth add xai-oauth --no-browser`. Open the printed URL. No SSH tunnel.
+- Browser login works but chat returns HTTP 403? xAI blocked that subscription tier from OAuth. Say so before switching to an API key.
+- Model id exact: `grok-4.7` (not `grok-4.7-latest`, and not the OpenRouter `x-ai/grok-4.7` form)
+- Cron still on another model? On the VPS, after config push: `PIN_CRON_FORCE=1 bash scripts/remote/pin-cron-models.sh`
+- Embeddings failing instead? Those use OpenRouter: check `OPENROUTER_API_KEY` in `~/.hermes/.env`
 
 ## Browser logins: vault `Permission denied`
 

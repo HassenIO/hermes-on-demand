@@ -88,14 +88,25 @@ def test_config_invariants() -> None:
     assert raw_scalar(web, "extract_backend") == "firecrawl"
 
     model = body_after(lines, find_key(lines, "model"))
-    assert raw_scalar(model, "default")
+    assert raw_scalar(model, "provider") == "xai-oauth"
+    assert raw_scalar(model, "default") == "grok-4.7"
+    agent = body_after(lines, find_key(lines, "agent"))
+    assert raw_scalar(agent, "reasoning_effort") == "medium"
 
     assert "LLM_MODEL" not in text
+    assert "claude-opus" not in text
 
     for pattern in SECRET_PATTERNS:
         assert pattern.search(text) is None, pattern.pattern
     for line in lines:
         assert ASSIGNMENT.search(line) is None, line
+
+
+def test_cron_docs_require_force_pin_onto_grok() -> None:
+    text = (ROOT / "docs" / "03-configuration.md").read_text()
+    assert "grok-4.7" in text
+    assert "PIN_CRON_FORCE=1" in text
+    assert "claude-opus" not in text
 
 
 def test_model_provider_comes_from_example_only() -> None:

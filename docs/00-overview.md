@@ -14,7 +14,7 @@ scripts/deploy.sh            --runs-->    scripts/remote/bootstrap.sh
                                             Docker terminal sandbox
                                             Telegram long-poll (outbound)
                                             Discord Gateway WS (outbound; optional)
-                                            Anthropic (OAuth) → claude-opus-5-5
+                                            xAI (OAuth) → grok-4.7
                                              Firecrawl-compatible API (:3002 localhost)
                                              Agent-Reach terminal image (yt-dlp, gh, …)
 ```
@@ -25,7 +25,7 @@ scripts/deploy.sh            --runs-->    scripts/remote/bootstrap.sh
 | Install | Official [install.sh](https://hermes-agent.nousresearch.com/docs/getting-started/installation) |
 | Process manager | systemd user service + linger |
 | Messaging | [Telegram](https://hermes-agent.nousresearch.com/docs/user-guide/messaging/telegram) (default) · [Discord](07-discord-gateway.md) (optional, same gateway) |
-| Model | Anthropic `claude-opus-5-5` via Claude subscription OAuth. OpenRouter stays for embeddings and auxiliary fallback |
+| Model | xAI `grok-4.7` at reasoning effort medium, via SuperGrok or X Premium+ OAuth. OpenRouter stays for embeddings and auxiliary fallback |
 | Agent shell | Docker backend (isolated from host secrets by default) |
 | Web scrape | Local Firecrawl-compatible API ([docs/tools/firecrawl](tools/firecrawl.md)) |
 
