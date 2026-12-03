@@ -42,7 +42,7 @@ Save site logins from the local machine instead (uses `TARGET_*` and `SSH_*` fro
 make new-login
 ```
 
-It runs `hermes vault add` on the VPS as the gateway user and needs a real terminal.
+It runs `hermes vault add` on the VPS as the gateway user and needs a real terminal. It refuses `localhost`, `127.0.0.1`, and `::1` unless `ALLOW_LOCAL_TARGET=1`.
 
 On VPS:
 

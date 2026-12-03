@@ -7,7 +7,7 @@ Infrastructure-as-code for Nous Research Hermes Agent on an Ubuntu VPS. This che
 
 ## Policy
 
-- Never install Hermes, a gateway, or agent sandboxes on this machine. `scripts/deploy.sh` refuses `TARGET_HOST` of `localhost`, `127.0.0.1`, or `::1` unless `ALLOW_LOCAL_TARGET=1`. `skills-push`, `cron-push`, and `make ssh` do not have that guard. Do not point them at this machine either.
+- Never install Hermes, a gateway, or agent sandboxes on this machine. `scripts/deploy.sh` refuses `TARGET_HOST` of `localhost`, `127.0.0.1`, or `::1` unless `ALLOW_LOCAL_TARGET=1`. `make new-login` has the same guard. `skills-push`, `cron-push`, and `make ssh` do not. Do not point them at this machine either.
 - Never commit or print secrets. Placeholders belong in `.env.sample` only. Do not paste tokens, keys, or Notion/Discord IDs into docs, commits, issues, or chat.
 - Never put API keys in `config/config.yaml.example`. Secrets are filtered from `.env` into VPS `~/.hermes/.env`. `TARGET_*` and `SSH_*` stay on this machine.
 - Never set `GATEWAY_ALLOW_ALL_USERS` or `DISCORD_ALLOW_ALL_USERS` to true. Messaging is deny-by-default. Discord stays off unless both `DISCORD_BOT_TOKEN` and `DISCORD_ALLOWED_USERS` are set.
@@ -40,7 +40,7 @@ Infrastructure-as-code for Nous Research Hermes Agent on an Ubuntu VPS. This che
 - The model lives in `config/config.yaml.example` (`model.default`), not `.env`. Do not set `LLM_MODEL`. Do not pin Sonnet.
 - A new runtime var must be added to `build_runtime_env` in `scripts/lib/runtime-env.sh`, documented in `docs/03-configuration.md`, and placeholdered in `.env.sample`. Then the user runs `make push-config` and `/new`. Do not forward `TARGET_*`, `SSH_*`, `SKIP_*`, or `PIN_CRON_FORCE`. Runtime env files are mode `600`.
 - Bash scripts start with `#!/usr/bin/env bash` and `set -euo pipefail`, source `scripts/lib/common.sh`, and use `log`, `warn`, `die`, `load_dotenv`, and `require_vars`, with a `# shellcheck source=...` comment. Local scripts live in `scripts/`. VPS scripts live in `scripts/remote/` and must be idempotent. The header comment says where the script runs. No narration comments.
-- New SSH in scripts uses `BatchMode=yes` and `StrictHostKeyChecking=accept-new`. Do not prompt for passwords. `make ssh` is interactive and does not set `BatchMode`.
+- New SSH in scripts uses `BatchMode=yes` and `StrictHostKeyChecking=accept-new`. Do not prompt for passwords. `make ssh` and `make new-login` are interactive and do not set `BatchMode`. `new-login` allows key auth only.
 - Makefile targets need a `##` help comment and `.PHONY`.
 - Python only where this tree already has it: `scripts/lib/cron_validate.py`, `scripts/lib/pin_decision.py`, `tests/`, `extensions/notion/bin/notion_cli.py`, and `firecrawl/lite/app.py`. No new app framework.
 - Separate `USER.md` and `MEMORY.md` entries with a line containing only `§`. `CV.md` is on demand, not injected every turn. Mnemosyne is the memory store. These files are seeds. Push with `make push-artifacts`, then `/new`. That target also syncs the payload, applies timezone, and restarts the gateway.

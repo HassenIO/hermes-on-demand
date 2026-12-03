@@ -10,7 +10,7 @@ The suite calls the same function the script calls. A test that restates the rul
 
 | Decision | Function | Defined in | Called by |
 |----------|----------|------------|-----------|
-| Localhost refusal | `refuse_local_target` | `scripts/lib/runtime-env.sh` | `scripts/deploy.sh` |
+| Localhost refusal | `refuse_local_target` | `scripts/lib/runtime-env.sh` | `scripts/deploy.sh`, `scripts/new-login.sh` |
 | Runtime env filter | `build_runtime_env` | `scripts/lib/runtime-env.sh` | `scripts/deploy.sh` |
 | Cron job shape, before SSH | `validate_jobs` | `scripts/lib/cron_validate.py` | `scripts/cron-push.sh` |
 | Cron model pin or skip | `classify_job` | `scripts/lib/pin_decision.py` | `scripts/remote/pin-cron-models.sh` |

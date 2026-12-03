@@ -73,11 +73,17 @@ hermes auth status anthropic   # logged in
 ## Browser logins: vault `Permission denied`
 
 Hermes cannot show a masked password prompt from Telegram or Discord, so save site logins from the local machine with `make new-login`.
-It runs `hermes vault add` on the VPS as the same user the gateway runs as.
+It runs `hermes vault add` on the VPS as the same user the gateway runs as. Type the email and password into its masked prompt; they never land on this machine.
+
+```bash
+make new-login
+```
+
 On the VPS directly:
 
 ```bash
 hermes vault add
+hermes vault list
 ```
 
 If the gateway reports `Permission denied` on `~/.hermes/vault/vault.json.enc`, the vault files belong to another user (left over from the old Docker runtime). Give them back, then reply in the thread:
