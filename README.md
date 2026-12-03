@@ -5,7 +5,7 @@ Infrastructure-as-code for running [Nous Research Hermes Agent](https://hermes-a
 | | |
 |--|--|
 | **Gateway** | Telegram |
-| **Model** | Set in `config/config.yaml.example` (OpenRouter) |
+| **Model** | `grok-4.7` on `xai-oauth`, effort `medium`, in `config/config.yaml.example` |
 | **Agent shell** | Docker backend (path-sanitized for Telegram sessions) |
 | **Web** | SearXNG (`web_search`) + Firecrawl lite (`web_extract`) |
 | **Memory** | Mnemosyne (default) |

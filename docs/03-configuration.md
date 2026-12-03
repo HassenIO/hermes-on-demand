@@ -21,10 +21,10 @@ When you change `model.default` / `model.provider` in `config/config.yaml.exampl
 hermes cron edit <job_id> --provider <provider> --model <model>
 ```
 
-This avoids Hermes `drift_skip` (unpinned jobs refuse to run after global model drift). Jobs that already have an **explicit model different from** `model.default` are **left alone**. Do not add that override unless the user asked. To force every job onto the config default:
+This avoids Hermes `drift_skip` (unpinned jobs refuse to run after global model drift). A normal pin leaves a job that already names a different model. Chat and cron should both run on `grok-4.7`, so after this model change force every job:
 
 ```bash
-PIN_CRON_FORCE=1 bash scripts/remote/pin-cron-models.sh   # on VPS
+PIN_CRON_FORCE=1 bash scripts/remote/pin-cron-models.sh   # on VPS, after push-config
 ```
 
 The pin runs after config write on:
@@ -108,15 +108,18 @@ Pinned in `config/config.yaml.example`:
 
 ```yaml
 model:
-  provider: anthropic
-  default: claude-opus-5-5
+  provider: xai-oauth
+  default: grok-4.7
+agent:
+  reasoning_effort: medium
 ```
 
-- Provider uses the Anthropic OAuth login in VPS `~/.hermes/auth.json` (see [prerequisites](01-prerequisites.md#3-model-claude-subscription--openrouter-key)), not a key in `.env`
-- Usage counts against your Claude subscription limits, not per-token billing
+- Provider uses the xAI OAuth login in VPS `~/.hermes/auth.json` (see [prerequisites](01-prerequisites.md#3-model-grok-oauth--openrouter-key)), not a key in `.env`
+- Login: `hermes auth add xai-oauth --no-browser` on the VPS. Open the printed URL and approve with SuperGrok or X Premium+. No SSH tunnel
+- Usage counts against that subscription, not an `XAI_API_KEY`
 - `OPENROUTER_API_KEY` stays required: Mnemosyne embeddings and the auxiliary fallback use it
-- Cron jobs that already name another model keep it on `make push-config`; unpinned jobs move to `claude-opus-5-5`. `PIN_CRON_FORCE=1` on the VPS moves all of them
-- Change the model in `config/config.yaml.example`, then `make push-config` (pins cron). Do not use `hermes model` on the VPS.
+- After `make push-config`, run `PIN_CRON_FORCE=1 bash scripts/remote/pin-cron-models.sh` on the VPS so every cron job moves to `grok-4.7`. A normal pin leaves a job that already names another model
+- Change the model in `config/config.yaml.example`, then `make push-config`. Do not use `hermes model` on the VPS.
 
 Do **not** put `LLM_MODEL` in `.env` — upstream removed that; `config.yaml` is source of truth.
 
@@ -144,7 +147,7 @@ terminal:
 Or on the VPS:
 
 ```bash
-hermes config set model.default claude-opus-5-5
+hermes config set model.default grok-4.7
 hermes config set terminal.backend docker
 hermes gateway restart
 ```

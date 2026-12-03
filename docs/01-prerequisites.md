@@ -33,17 +33,17 @@ Optional in `.env`:
 - `SSH_PORT` — if not 22
 - `SSH_IDENTITY_FILE` — path to a specific key if not using the agent default
 
-## 3. Model: Claude subscription + OpenRouter key
+## 3. Model: Grok OAuth + OpenRouter key
 
-The chat model is `claude-opus-5-5` on provider `anthropic`, pinned in `config/config.yaml.example`. It is **not** in `.env`.
+The chat model is `grok-4.7` on provider `xai-oauth`, with `agent.reasoning_effort: medium`, pinned in `config/config.yaml.example`. It is **not** in `.env`.
 
-1. After the first deploy, log in to Anthropic once on the VPS with your Claude subscription (OAuth, no API key):
+1. After the first deploy, log in to xAI once on the VPS (SuperGrok or X Premium+, no API key):
 
    ```bash
-   hermes auth add anthropic --type oauth --no-browser
+   hermes auth add xai-oauth --no-browser
    ```
 
-   The token lands in VPS `~/.hermes/auth.json`. It never goes in `.env` or this repo. Check it with `hermes auth status anthropic` (expect `logged in`).
+   Open the printed URL in a browser and approve the code. No SSH tunnel. The token lands in VPS `~/.hermes/auth.json`. It never goes in `.env` or this repo. Check it with `hermes doctor` (Auth Providers should show `xai-oauth` logged in).
 2. OpenRouter is still required for Mnemosyne embeddings and the auxiliary fallback. Create a key at [openrouter.ai/keys](https://openrouter.ai/keys) and put it in `.env` as `OPENROUTER_API_KEY=`.
 
 Hermes requires models with at least **64k context**. MiMo-V2.5 on OpenRouter exposes a large context window and is suitable.

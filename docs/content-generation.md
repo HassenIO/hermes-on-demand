@@ -56,9 +56,9 @@ Brief → Research → Outline → Draft → Verify → Publish
 
 | Stage | Model |
 |---|---|
-| Research, draft, verify | Cron jobs keep the OpenRouter model they already pin (a `xiaomi/mimo` flash model). Do not switch to Sonnet. |
+| Research, draft, verify | Same as chat: `grok-4.7` on `xai-oauth`, effort `medium`. Do not pin Sonnet. |
 
-Cron content jobs pin their own `provider` and `model`, so the chat default (`claude-opus-5-5`) does not move them or spend subscription limits on them.
+Cron content jobs must run on that pair. A normal pin leaves a job that already names another model, so after `make push-config` run `PIN_CRON_FORCE=1 bash scripts/remote/pin-cron-models.sh` on the VPS.
 
 ## Deploy
 

@@ -6,10 +6,13 @@
 #   https://hermes-agent.nousresearch.com/docs/integrations/providers
 
 model:
-  # Claude subscription via OAuth (hermes auth add anthropic --type oauth on the VPS).
-  # No key in .env. Cron jobs already pinned to another model keep it. Do not pin Sonnet.
-  provider: anthropic
-  default: claude-opus-5-5
+  # Grok via xAI OAuth (hermes auth add xai-oauth --no-browser on the VPS).
+  # No key in .env. xAI's own default effort for this model is high.
+  provider: xai-oauth
+  default: grok-4.7
+
+agent:
+  reasoning_effort: medium
 
 terminal:
   backend: docker
