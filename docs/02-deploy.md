@@ -9,7 +9,9 @@ cp .env.sample .env
 # edit: TARGET_HOST, TARGET_USER, OPENROUTER_API_KEY,
 #       TELEGRAM_BOT_TOKEN, TELEGRAM_ALLOWED_USERS
 
-ssh-add -l                    # SSH key in agent
+eval "$(ssh-agent -s)"        # if this terminal has no agent yet
+ssh-add ~/.ssh/id_ed25519     # unlocks a passphrase-protected key
+ssh-add -l                    # must list the key
 ./scripts/deploy.sh           # full stack (see below)
 ```
 

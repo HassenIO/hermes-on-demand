@@ -19,7 +19,7 @@ Hermes with terminal tools can run commands. On a VPS that means anyone who can 
 ## SSH
 
 - Key-based auth only; disable password auth on the VPS when possible
-- Deploy uses `BatchMode=yes` (no password prompts in automation)
+- Deploy uses `BatchMode=yes` (no password or key-passphrase prompts). Unlock the key with `ssh-add` in that terminal first. `make ssh` prompting does not mean deploy can log in. See [troubleshooting](troubleshooting.md#deploy-ssh-fails)
 - Do not put SSH private keys inside the Hermes Docker sandbox
 
 ## Docker backend
