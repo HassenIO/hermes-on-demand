@@ -43,7 +43,7 @@ Invoke in chat with `/skill-name` or ask Hermes to load the skill. Long-form wri
 
 | Skill | Version | Description | SKILL.md |
 |-------|---------|-------------|----------|
-| `factory` | 0.5.0 | Use on 'factory init'/'factory run'. Issues to agent PRs. Hermes triages GitHub issues and runs Claude Code agents in the sandbox; you review the PRs. See [docs/tools/factory.md](tools/factory.md). | [skills/software-development/factory/SKILL.md](../skills/software-development/factory/SKILL.md) |
+| `factory` | 0.5.0 | Use on 'factory init'/'factory run'. Issues to agent PRs. Hermes triages GitHub issues and runs Pi agents in the sandbox; you review the PRs. See [docs/tools/factory.md](tools/factory.md). | [skills/software-development/factory/SKILL.md](../skills/software-development/factory/SKILL.md) |
 
 ## Job hunting
 

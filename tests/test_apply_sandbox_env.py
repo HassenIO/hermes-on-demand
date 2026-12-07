@@ -101,6 +101,19 @@ def test_yaml_keyword_names_are_quoted(tmp_path: Path) -> None:
         assert f"    - {name}\n" not in cfg
 
 
+def test_claude_code_token_is_not_forwarded(tmp_path: Path) -> None:
+    (tmp_path / ".env").write_text(
+        "# @hermes-tools\nCLAUDE_CODE_OAUTH_TOKEN=secret\nSOME_TOOL_API_KEY=s\n# @hermes-tools-end\n"
+    )
+    (tmp_path / "config.yaml").write_text(EXAMPLE.read_text())
+    assert run(tmp_path).returncode == 0
+    cfg = (tmp_path / "config.yaml").read_text()
+    after = forward_list(cfg)
+    assert "CLAUDE_CODE_OAUTH_TOKEN" not in after
+    assert "SOME_TOOL_API_KEY" in after
+    assert "secret" not in cfg
+
+
 def test_notion_up_does_not_source_the_env_file() -> None:
     text = (ROOT / "scripts" / "remote" / "notion-up.sh").read_text()
     assert 'source "$ENV_FILE"' not in text

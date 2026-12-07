@@ -203,11 +203,12 @@ def test_mnemosyne_embedding_model_override_is_copied() -> None:
     assert parsed["MNEMOSYNE_EMBEDDING_API_KEY"] == REQUIRED["OPENROUTER_API_KEY"]
 
 
-def test_claude_code_token_forwarded_only_when_set() -> None:
+def test_claude_code_token_is_not_forwarded() -> None:
     _, parsed = run_filter(REQUIRED)
     assert "CLAUDE_CODE_OAUTH_TOKEN" not in parsed
     _, parsed = run_filter({**REQUIRED, "CLAUDE_CODE_OAUTH_TOKEN": "test-claude"})
-    assert parsed["CLAUDE_CODE_OAUTH_TOKEN"] == "test-claude"
+    assert "CLAUDE_CODE_OAUTH_TOKEN" not in parsed
+    assert "XAI_API_KEY" not in parsed
     assert "ANTHROPIC_API_KEY" not in parsed
 
 

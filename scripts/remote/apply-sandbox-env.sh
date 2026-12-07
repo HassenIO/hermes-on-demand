@@ -34,6 +34,8 @@ for raw in env_path.read_text().splitlines():
         break
     if in_section and "=" in line and not line.startswith("#"):
         key = line.split("=", 1)[0].strip()
+        if key == "CLAUDE_CODE_OAUTH_TOKEN":
+            continue
         if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", key) and key not in keys:
             keys.append(key)
 if not keys:

@@ -52,12 +52,21 @@ ARG AGENT_BROWSER_VERSION=0.26.0
 RUN npm install -g --ignore-scripts --no-audit --fetch-retries=5 "agent-browser@${AGENT_BROWSER_VERSION}" \
   && agent-browser --version
 
-# Claude Code CLI for the bundled claude-code skill. Auth comes from CLAUDE_CODE_OAUTH_TOKEN
-# via terminal.docker_forward_env. Pinned; the in-container auto-updater stays off.
-ARG CLAUDE_CODE_VERSION=2.1.319
-ENV DISABLE_AUTOUPDATER=1
-RUN npm install -g --no-audit --fetch-retries=5 "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" \
-  && claude --version
+# Pi coding harness. Auth is the host mount at /root/.pi/agent, not an env token.
+# Pi 1.7 requires Node >= 22.19. The desktop base may be older; upgrade only then.
+ARG PI_VERSION=1.7.0
+ARG NODE_VERSION=22.19.0
+RUN set -eux; \
+  if ! node -e 'const [M,m,p]=process.versions.node.split(".").map(Number); if(!(M>22||(M===22&&(m>19||(m===19&&p>=0))))) process.exit(1)'; then \
+    arch="$(dpkg --print-architecture)"; \
+    case "$arch" in amd64) node_arch=x64 ;; arm64) node_arch=arm64 ;; *) echo "unsupported $arch"; exit 1 ;; esac; \
+    curl -fsSL "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-${node_arch}.tar.gz" -o /tmp/node.tar.gz; \
+    tar -xzf /tmp/node.tar.gz -C /usr/local --strip-components=1; \
+    rm /tmp/node.tar.gz; \
+  fi; \
+  node --version; \
+  npm install -g --no-audit --fetch-retries=5 "@earendil-works/pi-coding-agent@${PI_VERSION}"; \
+  pi --version
 
 # Config dir mounted from host at runtime
 RUN mkdir -p /root/.agent-reach && chmod 700 /root/.agent-reach
