@@ -27,6 +27,32 @@ fi
 command -v docker >/dev/null 2>&1 || die "docker required"
 command -v hermes >/dev/null 2>&1 || die "hermes not on PATH"
 
+install_pi_harness() {
+  local hermes_home="$1"
+  local skill_src="$2"
+  local pi_home="${hermes_home}/pi-agent"
+  local skill_dst="${hermes_home}/skills/software-development/pi"
+  mkdir -p "$pi_home"
+  chmod 700 "$pi_home"
+  if [[ ! -f "${pi_home}/settings.json" ]]; then
+    cat > "${pi_home}/settings.json" <<'EOF'
+{
+  "defaultProvider": "xai",
+  "defaultModel": "grok-4.7",
+  "defaultThinkingLevel": "medium"
+  }
+EOF
+    chmod 600 "${pi_home}/settings.json"
+  fi
+  rm -rf "${hermes_home}/skills/autonomous-ai-agents/claude-code"
+  if [[ ! -f "$skill_src" ]]; then
+    warn "Pi skill source missing: ${skill_src}"
+    return 0
+  fi
+  mkdir -p "$skill_dst"
+  install -m 644 "$skill_src" "${skill_dst}/SKILL.md"
+}
+
 log "Agent-Reach install (image=$IMAGE_NAME ref=$AGENT_REACH_REF)"
 
 mkdir -p "$AGENT_REACH_HOME" "$HERMES_HOME/cache/documents" "$HERMES_HOME/memories"
@@ -49,6 +75,8 @@ docker run --rm "$IMAGE_NAME" bash -lc '
   python3 -c "import feedparser; print(\"feedparser ok\")"
   command -v agent-reach
   command -v curl
+  pi --version
+  if command -v claude >/dev/null 2>&1; then echo "claude still installed"; exit 1; fi
   for bin in agent-browser Xvnc xfwm4 xfce4-panel xfdesktop xfsettingsd dbus-run-session xauth xdpyinfo xprop; do
     command -v "$bin" >/dev/null || { echo "missing $bin"; exit 1; }
   done
@@ -65,6 +93,7 @@ SKILL_DST="$HERMES_HOME/skills/agent-reach"
 log "Installing skill → $SKILL_DST"
 mkdir -p "$SKILL_DST"
 install -m 644 "$EXT_DIR/skill/SKILL.md" "$SKILL_DST/SKILL.md"
+install_pi_harness "$HERMES_HOME" "$EXT_DIR/pi/SKILL.md"
 
 # --- Patch only terminal keys in config.yaml (preserve model/memory/web/display) ---
 log "Patching terminal.docker_image + volumes (non-destructive)"
@@ -81,11 +110,12 @@ fi
 hermes config set terminal.backend docker >/dev/null 2>&1 || true
 hermes config set terminal.docker_image "$IMAGE_NAME" >/dev/null 2>&1 || true
 
-python3 - "$CFG" "$IMAGE_NAME" "$MOUNT" "$OUT_MOUNT" "$MEM_MOUNT" <<'PY'
+PI_MOUNT="${HERMES_HOME}/pi-agent:/root/.pi/agent"
+python3 - "$CFG" "$IMAGE_NAME" "$MOUNT" "$OUT_MOUNT" "$MEM_MOUNT" "$PI_MOUNT" <<'PY'
 from pathlib import Path
 import re, sys
 
-cfg_path, image, mount, out_m, mem_m = sys.argv[1:6]
+cfg_path, image, mount, out_m, mem_m, pi_mount = sys.argv[1:7]
 path = Path(cfg_path)
 text = path.read_text()
 
@@ -125,13 +155,15 @@ else:
     block = block.rstrip() + f'\n  docker_image: "{image}"\n'
 
 # docker_volumes: merge wanted mounts
-wanted = [out_m, mem_m, mount]
+wanted = [out_m, mem_m, mount, pi_mount]
 existing = re.findall(r'(?m)^\s+-\s*"?([^"\n]+)"?\s*$', 
                       (re.search(r"(?ms)^\s+docker_volumes:\n((?:\s+-\s*.*\n)*)", block) or type("X",(object,),{"group":lambda s,i:""})()).group(1) if re.search(r"(?ms)^\s+docker_volumes:\n", block) else "")
 vols = []
 seen = set()
 for v in existing + wanted:
     v = v.strip().strip('"').strip("'")
+    if "claude-code:" in v or v.endswith(":/root/.claude"):
+        continue
     if v and v not in seen:
         seen.add(v)
         vols.append(v)
@@ -152,6 +184,19 @@ if re.search(r"(?m)^\s+docker_forward_env:\s*$", block):
         )
 elif "docker_forward_env:" not in block:
     block = block.rstrip() + "\n  docker_forward_env:\n    - GITHUB_TOKEN\n"
+
+block = re.sub(r'(?m)^\s+-\s*["\']?CLAUDE_CODE_OAUTH_TOKEN["\']?\s*\n', '', block)
+block = re.sub(r'(?m)^\s+CLAUDE_CONFIG_DIR:.*\n', '', block)
+if "PI_CODING_AGENT_DIR:" not in block:
+    if re.search(r'(?m)^\s+docker_env:\s*$', block):
+        block = re.sub(
+            r'(?m)^(\s+docker_env:\s*)$',
+            r'\1\n    PI_CODING_AGENT_DIR: "/root/.pi/agent"',
+            block,
+            count=1,
+        )
+    else:
+        block = block.rstrip() + '\n  docker_env:\n    PI_CODING_AGENT_DIR: "/root/.pi/agent"\n'
 
 if not block.endswith("\n"):
     block += "\n"

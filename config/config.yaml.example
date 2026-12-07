@@ -22,7 +22,7 @@ terminal:
   timeout: 180
   lifetime_seconds: 300
   container_cpu: 1
-  # 1280 fits one factory agent (Claude Code + install/build/test) on a 1.6 GB host with swap.
+  # 1280 fits one factory agent (Pi + install/build/test) on a 1.6 GB host with swap.
   # Raise on larger hosts. docs/tools/factory.md
   container_memory: 1280
   container_disk: 10240
@@ -35,8 +35,6 @@ terminal:
     - NOTION_API_KEY
     - NOTION_TOKEN
     - NOTION_REPORTS_PARENT_PAGE_ID
-    # Bundled claude-code skill runs `claude -p` in the sandbox (docs/tools/claude-code.md)
-    - CLAUDE_CODE_OAUTH_TOKEN
     # S3 read/write from the agent. Same keys as the S3 snapshot (docs/09-s3-snapshots.md)
     - AWS_ACCESS_KEY_ID
     - AWS_SECRET_ACCESS_KEY
@@ -44,8 +42,8 @@ terminal:
   # Put ~/.hermes/bin first so bare `notion-cli` works in the sandbox
   docker_env:
     PATH: "/root/.hermes/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin"
-    # Keeps .claude.json inside the shared /root/.claude mount (factory, docs/tools/factory.md)
-    CLAUDE_CONFIG_DIR: "/root/.claude"
+    # Pi auth and sessions live on the host mount (docs/tools/claude-code.md)
+    PI_CODING_AGENT_DIR: "/root/.pi/agent"
   docker_volumes:
     - "/root/.hermes/cache/documents:/output"
     - "/root/.hermes/memories:/root/.hermes/memories:ro"
@@ -56,9 +54,9 @@ terminal:
     # Long-form content artifacts (newsletters, reports, ebooks) — writable
     - "/root/.hermes/content:/root/.hermes/content"
     - "/root/.agent-reach:/root/.agent-reach"
-    # Factory skill state and Claude Code sessions, shared by every sandbox (chat, cron). docs/tools/factory.md
+    # Factory state and Pi auth/sessions, shared by every sandbox (chat, cron). docs/tools/factory.md
     - "/root/.hermes/factory:/root/.hermes/factory"
-    - "/root/.hermes/claude-code:/root/.claude"
+    - "/root/.hermes/pi-agent:/root/.pi/agent"
 
 display:
   tool_progress: off

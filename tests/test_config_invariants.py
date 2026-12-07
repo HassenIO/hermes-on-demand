@@ -122,12 +122,16 @@ def test_model_provider_comes_from_example_only() -> None:
 
 
 def test_factory_state_is_shared_across_sandboxes() -> None:
-    # /root is per sandbox key (chat vs cron). Factory state and Claude Code
-    # sessions must sit on fixed writable host mounts so a later pass can resume.
+    # /root is per sandbox key (chat vs cron). Factory state and Pi sessions
+    # must sit on fixed writable host mounts so a later pass can resume.
     lines = active_lines(CONFIG.read_text())
     terminal = body_after(lines, find_key(lines, "terminal"))
     volumes = list_items(terminal, "docker_volumes")
+    forwarded = list_items(terminal, "docker_forward_env")
     assert "/root/.hermes/factory:/root/.hermes/factory" in volumes
-    assert "/root/.hermes/claude-code:/root/.claude" in volumes
+    assert "/root/.hermes/pi-agent:/root/.pi/agent" in volumes
+    assert not any("claude" in item for item in volumes)
+    assert "CLAUDE_CODE_OAUTH_TOKEN" not in forwarded
     docker_env = body_after(terminal, find_key(terminal, "docker_env"))
-    assert raw_scalar(docker_env, "CLAUDE_CONFIG_DIR").strip('"') == "/root/.claude"
+    assert raw_scalar(docker_env, "PI_CODING_AGENT_DIR").strip('"') == "/root/.pi/agent"
+    assert "CLAUDE_CONFIG_DIR" not in docker_env
